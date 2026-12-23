@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -18,16 +19,15 @@ public class BreakableBox : MonoBehaviour
     [SerializeField] GameObject boomerangPickup;
     [SerializeField] GameObject boxingGlovesPickup;
 
-    [Header("VFX (Prefab)")]
-    [SerializeField] GameObject breakEndVFXPrefab;
-    [SerializeField] float breakEndVFXLifetime = 2f;
-
-
     [Header("Break Settings")]
     [SerializeField] float explodeForce = 4f;
     [SerializeField] float explodeRadius = 1.5f;
     [SerializeField] float upForce = 1.5f;
     [SerializeField] float piecesDestroyAfter = 3f;
+
+    [Header("Destruction Dust")]
+    [SerializeField] int dustCloudCount = 6;
+    [SerializeField] float dustRadius = 0.35f;
 
     bool broken;
 
@@ -62,7 +62,6 @@ public class BreakableBox : MonoBehaviour
             return;
         }
 
-        // Enable + detach pieces so they can live independently
         piecesRoot.SetActive(true);
         piecesRoot.transform.SetParent(null, true);
 
@@ -128,51 +127,31 @@ public class BreakableBox : MonoBehaviour
             rb.AddExplosionForce(explodeForce, transform.position, explodeRadius, upForce, ForceMode.Impulse);
         }
 
-        // Make the box "gone" immediately, but DON'T destroy this object yet
         Collider c = GetComponent<Collider>();
         if (c != null) c.enabled = false;
 
         foreach (var r in GetComponentsInChildren<Renderer>())
             r.enabled = false;
 
-        StartCoroutine(PiecesDieThenVFXThenCleanup());
+        StartCoroutine(PiecesDieThenCleanup());
     }
 
-    IEnumerator PiecesDieThenVFXThenCleanup()
+    IEnumerator PiecesDieThenCleanup()
     {
         yield return new WaitForSeconds(piecesDestroyAfter);
 
-        Vector3 vfxPos = transform.position;
-
-        if (breakEndVFXPrefab != null)
+        if (DustPool.Instance != null)
         {
-            GameObject vfx = Instantiate(breakEndVFXPrefab, vfxPos, Quaternion.identity);
-         
-            Destroy(vfx, breakEndVFXLifetime);
-        }
-        else
-        {
-            Debug.LogWarning("BreakEndVFXPrefab not assigned on BreakableBox.", this);
+            DustPool.Instance.SpawnBurst(
+                transform.position,
+                dustCloudCount,
+                dustRadius
+            );
         }
 
         if (piecesRoot != null)
             Destroy(piecesRoot);
 
-        // now it's safe to destroy the invisible coroutine-runner object
         Destroy(gameObject);
-    }
-
-    Vector3 GetPiecesCenter(GameObject root)
-    {
-        if (root == null) return transform.position;
-
-        Renderer[] rs = root.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return root.transform.position;
-
-        Bounds b = rs[0].bounds;
-        for (int i = 1; i < rs.Length; i++)
-            b.Encapsulate(rs[i].bounds);
-
-        return b.center;
     }
 }

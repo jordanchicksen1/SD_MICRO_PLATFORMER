@@ -264,12 +264,12 @@ MonoBehaviour:
   baseballBatPickup: {fileID: 513503926211246659, guid: de34e53d983dc5b459f54ec27087c5ec, type: 3}
   boomerangPickup: {fileID: 9114051775578294396, guid: c52aa0a524d87a94cb4e013fb87af8a3, type: 3}
   boxingGlovesPickup: {fileID: 5707589956614885112, guid: 7ab24a3ba57f10545883bd8960e1a247, type: 3}
-  breakEndVFXPrefab: {fileID: 1981474773157826826, guid: 79be2659720198d48a73ced9097d0369, type: 3}
-  breakEndVFXLifetime: 2
   explodeForce: 10
   explodeRadius: 2
   upForce: 2
   piecesDestroyAfter: 2
+  dustCloudCount: 6
+  dustRadius: 1.5
 --- !u!114 &6072024170082792430
 MonoBehaviour:
   m_ObjectHideFlags: 0
